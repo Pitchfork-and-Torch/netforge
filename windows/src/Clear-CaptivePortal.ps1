@@ -98,7 +98,8 @@ Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object Status -eq
         try { Set-DnsClientDohServerAddress -ServerAddress $srv -AllowFallbackToUdp $true -ErrorAction SilentlyContinue } catch {}
     }
     try {
-        Set-DnsClientServerAddress -InterfaceAlias $if -ResetServerAddresses -ErrorAction SilentlyContinue
+        # Stop, not SilentlyContinue: a swallowed error never reaches the captive DNS fallback.
+        Set-DnsClientServerAddress -InterfaceAlias $if -ResetServerAddresses -ErrorAction Stop
         Write-Host '    DNS reset to DHCP' -ForegroundColor Green
     } catch {
         $plain = if ($cfg.CaptivePortalDns) { @($cfg.CaptivePortalDns) } else { @('1.1.1.1', '8.8.8.8') }
@@ -116,8 +117,10 @@ if (-not $NoAutoRestore -and $secs -gt 0) {
     $tr = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$PSCommandPath`" -Restore -ConfigPath `"$ConfigFile`""
     schtasks /Delete /TN $task /F 2>$null | Out-Null
     $start = (Get-Date).AddSeconds($secs)
-    $when = $start.ToString('HH:mm')
-    $startDate = $start.ToString('MM/dd/yyyy')
+    # schtasks wants mm/dd/yyyy and HH:mm. Custom formats swap in the local date and time separators.
+    $inv = [System.Globalization.CultureInfo]::InvariantCulture
+    $when = $start.ToString('HH:mm', $inv)
+    $startDate = $start.ToString('MM/dd/yyyy', $inv)
     $createOut = & schtasks.exe /Create /TN $task /TR $tr /SC ONCE /SD $startDate /ST $when /RL HIGHEST /F 2>&1
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Auto-restore was not scheduled (schtasks exit $LASTEXITCODE)." -ForegroundColor Red

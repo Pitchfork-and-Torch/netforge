@@ -25,6 +25,12 @@ if ($captiveSrc -notmatch 'LASTEXITCODE') { throw 'Clear-CaptivePortal must chec
 if ($captiveSrc -match 'Auto-restore scheduled' -and $captiveSrc -notmatch 'LASTEXITCODE -ne 0') {
     throw 'Clear-CaptivePortal must not claim a schedule when schtasks fails'
 }
+if ($captiveSrc -notmatch 'ResetServerAddresses -ErrorAction Stop') {
+    throw 'Clear-CaptivePortal DHCP reset must fail into the captive DNS fallback'
+}
+if ($captiveSrc -notmatch 'InvariantCulture') {
+    throw 'Clear-CaptivePortal schedule must use InvariantCulture for /SD and /ST'
+}
 Write-Output '  OK: Clear-CaptivePortal /SD and schtasks exit'
 
 $status = Join-Path (Split-Path -Parent $here) 'src\Get-NetForgeStatus.ps1'

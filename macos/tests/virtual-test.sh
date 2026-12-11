@@ -27,6 +27,13 @@ netforge_load_config "$ROOT/config/defaults.conf"
 [[ "$APP_NAME" == "NetForge" ]] && ok "APP_NAME" || bad "APP_NAME"
 [[ "$DNS_SERVERS" == *"1.1.1.1"* ]] && ok "DNS_SERVERS" || bad "DNS_SERVERS"
 [[ "${DISABLE_AWDL:-false}" == false ]] && ok "default DISABLE_AWDL=false" || bad "default DISABLE_AWDL=false"
+crlf=$(mktemp)
+awk '{ sub(/\r$/,""); printf "%s\r\n", $0 }' "$ROOT/config/defaults.conf" >"$crlf"
+netforge_load_config "$crlf"
+[[ "$APP_NAME" == "NetForge" ]] && ok "CRLF config APP_NAME" || bad "CRLF config APP_NAME"
+[[ "${DISABLE_AWDL:-false}" == false ]] && ok "CRLF config DISABLE_AWDL" || bad "CRLF config DISABLE_AWDL"
+rm -f "$crlf"
+netforge_load_config "$ROOT/config/defaults.conf"
 
 [[ "$(service_type 'Wi-Fi')" == "wifi" ]] && ok "service_type Wi-Fi" || bad "service_type Wi-Fi"
 [[ "$(service_type 'USB 10/100/1000 LAN')" == "ethernet" ]] && ok "service_type USB LAN" || bad "service_type USB LAN"
@@ -86,6 +93,12 @@ else
 fi
 
 grep -q 'order_svcs' "$ROOT/src/network-auto.sh" && ok "bash 3.2 service order fix" || bad "bash 3.2 service order fix"
+if grep -F 'order_svcs=("${eth_svcs[@]}" "${wifi_svcs[@]}" "${other_svcs[@]}")' "$ROOT/src/network-auto.sh"; then
+  bad "order_svcs expands empty other_svcs"
+else
+  ok "order_svcs avoids empty other_svcs"
+fi
+grep -q 'INSTALL_DIR is the source tree' "$ROOT/src/install-network-auto.sh" && ok "install refuses source tree" || bad "install refuses source tree"
 grep -q 'apply_awdl' "$ROOT/src/network-auto.sh" && ok "apply_awdl wired" || bad "apply_awdl wired"
 grep -q '\$TRIGGER" != "daemon"' "$ROOT/src/network-auto.sh" && ok "daemon skips systemsetup" || bad "daemon skips systemsetup"
 

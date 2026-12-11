@@ -40,10 +40,10 @@ Set these to `$false` in `config/defaults.psd1` if you need those features.
 
 | Situation | Guidance |
 |-----------|----------|
-| Captive portal (hotel/airport Wi-Fi) | Forced DoH can block the portal. Temporarily disable DoH or NetForge tasks, open the portal page, then re-enable. |
+| Captive portal (hotel/airport Wi-Fi) | Forced DoH can block the portal. Run `Clear-CaptivePortal.ps1`, complete login, then run it again with `-Restore`. |
 | Corporate VPN | Adapter metrics may fight split-tunnel VPN. Set metrics manually or skip automation while on VPN. |
 | Offline | After install, scheduled runs only need local APIs - no cloud. |
-| Multi-homed / Hyper-V switches | Virtual adapters are skipped when inactive; verify with `Get-NetForgeStatus.ps1`. |
+| Multi-homed / Hyper-V switches | Hyper-V, WSL, loopback, vEthernet, and Bluetooth adapters are skipped. Verify with `Get-NetForgeStatus.ps1`. |
 
 Prefer `.\src\Get-NetForgeStatus.ps1` (read-only) before changing anything.
 
@@ -55,9 +55,10 @@ Open a [GitHub issue](https://github.com/Pitchfork-and-Torch/netforge/issues). F
 
 ```powershell
 .\src\Uninstall-NetworkAuto.ps1
+.\src\Uninstall-NetworkAuto.ps1 -RevertSettings
 ```
 
-Removes scheduled tasks only. Revert DNS, firewall, and services manually if needed.
+The first command removes scheduled tasks and leaves settings in place. `-RevertSettings` is a best-effort restore of DHCP DNS, service start types, and NetForge QoS policies.
 
 ## Captive portal recovery
 

@@ -6,11 +6,11 @@ Windows 10/11 / Linux (NetworkManager) / macOS 12+
 
 [![Live](https://img.shields.io/badge/live-netforge.jonbailey.xyz-111111)](https://netforge.jonbailey.xyz)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.1.2-informational)](VERSION)
+[![Version](https://img.shields.io/badge/version-2.1.3-informational)](VERSION)
 
 Local-first. Zero telemetry. Prefer Ethernet, resilient DNS, TCP tuning, optional hardening.
 
-Apply path and source of truth: this monorepo (`VERSION` **2.1.2**). The former split repos (`netforge-windows`, `netforge-linux`, `netforge-macos`) are archived stubs.
+Apply path and source of truth: this monorepo (`VERSION` **2.1.3**). The former split repos (`netforge-windows`, `netforge-linux`, `netforge-macos`) are archived stubs.
 
 **Suite landing:** [netforge.jonbailey.xyz](https://netforge.jonbailey.xyz) (marketing page; install from this repo).
 

@@ -45,6 +45,7 @@ chmod +x "$INSTALLER" \
   "$PLATFORM_ROOT/src/netforge-status.sh" \
   "$PLATFORM_ROOT/src/network-auto.sh" \
   "$PLATFORM_ROOT/src/uninstall-network-auto.sh" \
+  "$PLATFORM_ROOT/src/clear-captive-portal.sh" \
   "$PLATFORM_ROOT/src/lib/common.sh" 2>/dev/null || true
 
 exec "$INSTALLER"

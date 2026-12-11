@@ -12,7 +12,9 @@ for u in http://captive.apple.com/hotspot-detect.html http://connectivitycheck.g
 done
 if [[ "$RESTORE" == true ]]; then
   [[ "${EUID:-$(id -u)}" -eq 0 ]] || { echo "Need sudo --restore" >&2; exit 1; }
-  "$SCRIPT_DIR/network-auto.sh" --trigger captive-restore --config "$CONFIG_FILE"; exit 0
+  rm -f /etc/systemd/resolved.conf.d/netforge-captive.conf
+  "$SCRIPT_DIR/network-auto.sh" --trigger captive-restore --config "$CONFIG_FILE"
+  exit 0
 fi
 [[ "$PROBE_ONLY" == true ]] && { echo "Probe-only"; exit 0; }
 [[ "${EUID:-$(id -u)}" -eq 0 ]] || { echo "Need sudo (or --probe-only)" >&2; exit 1; }

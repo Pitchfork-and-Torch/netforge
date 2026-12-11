@@ -22,6 +22,11 @@ apply_network_services() {
   command -v networksetup >/dev/null 2>&1 || return 0
   local -a services=()
   while IFS= read -r line; do [[ -n "$line" && "$line" != *"*"* ]] && services+=("$line"); done < <(networksetup -listallnetworkservices 2>/dev/null | tail -n +2)
+  # bash 3.2 with set -u treats an empty "${array[@]}" as an unbound variable.
+  if [[ ${#services[@]} -eq 0 ]]; then
+    [[ "$DRY_RUN" == true ]] && plan "no network services"
+    return 0
+  fi
   local has_eth=false has_wifi=false svc stype
   for svc in "${services[@]}"; do stype=$(service_type "$svc"); [[ "$stype" == ethernet ]] && has_eth=true; [[ "$stype" == wifi ]] && has_wifi=true; done
   if [[ "$has_eth" == true && "$has_wifi" == true ]]; then
@@ -35,7 +40,11 @@ apply_network_services() {
         *) other_svcs+=("$svc") ;;
       esac
     done
-    local -a order_svcs=("${eth_svcs[@]}" "${wifi_svcs[@]}" "${other_svcs[@]}")
+    # other_svcs is empty on a typical Ethernet + Wi-Fi Mac. Do not expand it under set -u.
+    local -a order_svcs=("${eth_svcs[@]}" "${wifi_svcs[@]}")
+    if [[ ${#other_svcs[@]} -gt 0 ]]; then
+      order_svcs+=("${other_svcs[@]}")
+    fi
     if [[ "$DRY_RUN" == true ]]; then plan "service order Ethernet before Wi-Fi"
     else networksetup -ordernetworkservices "${order_svcs[@]}" 2>/dev/null || true; netforge_log "Service order: Ethernet before Wi-Fi"; fi
   fi

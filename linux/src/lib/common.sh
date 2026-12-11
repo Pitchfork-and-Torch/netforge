@@ -47,7 +47,11 @@ netforge_load_config() {
   LOCK_SECONDS=90; MAX_LOG_LINES=2000; DISABLE_SSHD=true; DISABLE_FILE_SHARE=true
   DISABLE_LLMNR=true; DISABLE_MDNS=false; HIGH_PERFORMANCE_POWER=true
   RESPECT_VPN=true; CAPTIVE_PORTAL_DNS="1.1.1.1 8.8.8.8"; CAPTIVE_AUTO_RESTORE_SECONDS=900
-  if [[ -n "$config_file" && -f "$config_file" ]]; then source "$config_file"; fi
+  if [[ -n "$config_file" && -f "$config_file" ]]; then
+    # Ignore CR so a Windows checkout of the conf still loads.
+    # shellcheck disable=SC1091
+    source <(sed 's/\r$//' "$config_file")
+  fi
   local user_dir="${XDG_DATA_HOME:-$HOME/.local/share}/${APP_NAME}"
   DATA_DIR="$(netforge_pick_data_dir /var/lib/netforge "$user_dir")"
   LOG_FILE="${DATA_DIR}/network-auto.log"; LOCK_FILE="${DATA_DIR}/network-auto.lock"; LAST_RUN_FILE="${DATA_DIR}/last-run.json"

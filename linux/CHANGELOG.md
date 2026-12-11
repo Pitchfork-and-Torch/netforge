@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.3 - 2026-12-10
+
+- `clear-captive-portal.sh --restore` deletes the temporary resolved drop-in before the normal policy is applied.
+- The installer refuses to run when `INSTALL_DIR` is the source tree.
+- Security notes: set `DNS_OVER_TLS=no` to turn DoT off. `DISABLE_FILE_SHARE` stops Samba and NFS, not Avahi.
+- Config files saved with Windows line endings still load.
+
 ## 2.1.2 - 2026-10-01
 
 - `netforge-status.sh --sample` names the captive plan (skip VPN, captive DNS, then restore) and does not say fail closed.

@@ -31,6 +31,13 @@ netforge_load_config "$ROOT/config/defaults.conf"
 [[ "$DNS_SERVERS" == *"1.1.1.1"* ]] && ok "DNS_SERVERS" || bad "DNS_SERVERS"
 [[ "$ETHERNET_METRIC" -lt "$WIFI_METRIC_ALONE" ]] && ok "metrics order" || bad "metrics order"
 [[ "$RESPECT_VPN" == true ]] && ok "RESPECT_VPN" || bad "RESPECT_VPN"
+crlf=$(mktemp)
+awk '{ sub(/\r$/,""); printf "%s\r\n", $0 }' "$ROOT/config/defaults.conf" >"$crlf"
+netforge_load_config "$crlf"
+[[ "$APP_NAME" == "NetForge" ]] && ok "CRLF config APP_NAME" || bad "CRLF config APP_NAME"
+[[ "$ETHERNET_METRIC" -lt "$WIFI_METRIC_ALONE" ]] && ok "CRLF config metrics" || bad "CRLF config metrics"
+rm -f "$crlf"
+netforge_load_config "$ROOT/config/defaults.conf"
 
 # --- congestion control helper ---
 cc=$(pick_cc)
@@ -88,6 +95,8 @@ grep -q 'LOG_FILE' "$ROOT/src/install-network-auto.sh" && ok "install logs to LO
 grep -q '/var/lib/netforge' "$ROOT/src/lib/common.sh" && ok "system data dir /var/lib/netforge" || bad "system data dir /var/lib/netforge"
 grep -q 'CAPTIVE_PORTAL_DNS' "$ROOT/src/clear-captive-portal.sh" && ok "captive uses CAPTIVE_PORTAL_DNS" || bad "captive uses CAPTIVE_PORTAL_DNS"
 grep -q 'DNSOverTLS=no' "$ROOT/src/clear-captive-portal.sh" && ok "captive disables DoT" || bad "captive disables DoT"
+grep -q 'rm -f /etc/systemd/resolved.conf.d/netforge-captive.conf' "$ROOT/src/clear-captive-portal.sh" && ok "restore removes captive drop-in" || bad "restore removes captive drop-in"
+grep -q 'INSTALL_DIR is the source tree' "$ROOT/src/install-network-auto.sh" && ok "install refuses source tree" || bad "install refuses source tree"
 
 # --- no personal data in repo ---
 if grep -rEi 'knock|jonbailey|gmail|192\.168\.|password\s*=|api[_-]?key' \

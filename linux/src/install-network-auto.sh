@@ -17,6 +17,12 @@ fi
 
 INSTALL_DIR="${INSTALL_DIR:-/opt/netforge}"
 mkdir -p "$INSTALL_DIR"
+src_real="$(cd "$REPO_ROOT" && pwd -P)"
+dest_real="$(cd "$INSTALL_DIR" && pwd -P)"
+if [[ "$src_real" == "$dest_real" ]]; then
+  echo "INSTALL_DIR is the source tree. Set INSTALL_DIR to a different path." >&2
+  exit 1
+fi
 rm -rf "$INSTALL_DIR"
 mkdir -p "$INSTALL_DIR"
 cp -a "$REPO_ROOT/." "$INSTALL_DIR/"

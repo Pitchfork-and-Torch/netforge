@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.3
+
+- Windows captive recovery uses the configured captive DNS when the DHCP reset fails.
+- Windows auto-restore uses a fixed month/day/year date and a colon time, so the scheduled task is not built from the local calendar format.
+- macOS apply keeps going when Ethernet and Wi-Fi are the only services. Older bash treated the empty extra list as an error.
+- Linux captive restore removes the temporary resolver file before the normal DNS policy is written back.
+- Installers refuse to copy the platform tree onto itself.
+- Docs match the scripts: Linux DoT off is `DNS_OVER_TLS=no`, and uninstall notes mention the revert switch.
+- Linux and macOS config files still load when they were saved with Windows line endings.
+
 ## 2.1.2
 
 - The SAMPLE receipt no longer says captive recovery fails closed. The plan beat is: skip VPN adapters, use captive DNS, then restore.

@@ -4,13 +4,12 @@ NetForge modifies **local** macOS network settings. No telemetry, no cloud, no r
 
 ## Permissions
 
-- **root** (`sudo`) for install and `networksetup` / `sysctl` / `pmset`
+- **root** (`sudo`) for install and `networksetup` / `sysctl` / LaunchDaemon changes
 
 ## macOS-specific notes
 
 - DNS is applied via `networksetup` (not DoH by default)
 - Disabling File Sharing / Remote Login affects system services you may rely on
-- Application Firewall enablement may prompt for app allowances
 - LaunchDaemon runs skip `systemsetup` for sharing changes (it can hang without a TTY); `launchctl` is used instead
 - `DISABLE_AWDL` is best-effort - Apple removed or restricted AWDL disable APIs on recent macOS releases
 
@@ -22,14 +21,14 @@ Clone and read `src/network-auto.sh` before running. Install only from [github.c
 
 | Situation | Guidance |
 |-----------|----------|
-| Captive portal | Custom DNS can slow portal detection. Temporarily clear DNS via System Settings -> Network, authenticate, then re-run NetForge. |
+| Captive portal | Custom DNS can slow portal detection. Run `clear-captive-portal.sh` (it clears non-VPN DNS back to DHCP), sign in, then `--restore`. |
 | VPN / always-on | Service order (Ethernet before Wi-Fi) may interact with VPN virtual interfaces - review with status script. |
 | Offline | After first clone, applies only local settings; no network required to re-run. |
 | MDM / supervised Macs | Org profiles can override `networksetup` - NetForge cannot fight MDM. |
 
 ## Uninstall
 
-`sudo ./src/uninstall-network-auto.sh`
+`sudo ./src/uninstall-network-auto.sh` removes the LaunchDaemon. Add `--revert` to restore DHCP DNS on non-VPN services.
 
 ## Captive portal recovery
 

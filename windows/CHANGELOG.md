@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.3 - 2026-12-10
+
+- Captive recovery applies `CaptivePortalDns` when resetting DNS to DHCP fails.
+- The auto-restore task date and time use `MM/dd/yyyy` and `HH:mm` with an invariant calendar, so a local date separator cannot rewrite them.
+
 ## 2.1.2 - 2026-10-01
 
 - SAMPLE receipt beat: captive recovery skips VPN adapters, uses captive DNS, then restores. It does not say fail closed. The sample still changes nothing.

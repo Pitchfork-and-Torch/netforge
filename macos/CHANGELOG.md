@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.3 - 2026-12-10
+
+- Service ordering no longer stops the apply when there is no third network service. That path aborted on bash 3.2 when the extra list was empty.
+- The installer refuses to run when `INSTALL_DIR` is the source tree.
+- Security notes no longer mention firewall or `pmset` changes the scripts do not make. Uninstall notes mention `--revert`.
+- Config files saved with Windows line endings still load.
+
 ## 2.1.2 - 2026-10-01
 
 - `netforge-status.sh --sample` names the captive plan (skip VPN, captive DNS, then restore) and does not say fail closed.
